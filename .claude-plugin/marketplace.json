@@ -1,0 +1,14 @@
+{
+  "name": "discera-skills",
+  "description": "Agent skills for working with Discera.",
+  "owner": {
+    "name": "Discera"
+  },
+  "plugins": [
+    {
+      "name": "discera",
+      "source": "./",
+      "description": "Prepare Rive animations, Rive games, and question spreadsheets that work in Discera."
+    }
+  ]
+}

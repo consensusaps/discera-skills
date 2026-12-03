@@ -1,0 +1,503 @@
+<Rive version="1" kind="fragment">
+  <!--
+    Tap Challenge: a starter Rive Game for Discera.
+
+    Each tap adds 50 points, up to 1,000. The game finishes, and Discera sends
+    the score, when the player reaches 1,000, presses Done, or has 3 seconds
+    left on the round clock.
+
+    Keep the five property names below and Discera connects them by itself.
+    references/game-contract.md explains every rule this file follows.
+  -->
+
+  <!-- Discera writes one of these five values into `phase`. All five must exist. -->
+  <DataEnumCustom name="RoundPhase" id="0:101">
+    <DataEnumValue key="ready" value="ready" id="0:102" />
+    <DataEnumValue key="active" value="active" id="0:103" />
+    <DataEnumValue key="paused" value="paused" id="0:104" />
+    <DataEnumValue key="locked" value="locked" id="0:105" />
+    <DataEnumValue key="results" value="results" id="0:106" />
+  </DataEnumCustom>
+
+  <!-- One view model with a default instance: Discera's form then selects it without asking. -->
+  <ViewModel name="TapChallenge" id="0:40" defaultInstanceId="0:41">
+    <!-- The game writes these two. -->
+    <ViewModelPropertyNumber name="score" id="0:110" />
+    <ViewModelPropertyBoolean name="completed" id="0:111" />
+    <!-- Discera writes these three. -->
+    <ViewModelPropertyEnumCustom name="phase" id="0:112" enumId="0:101" />
+    <ViewModelPropertyBoolean name="submissionAcknowledged" id="0:113" />
+    <ViewModelPropertyNumber name="remainingSeconds" id="0:114" />
+    <!-- Private state: a leading underscore keeps it apart from the five roles. -->
+    <ViewModelPropertyBoolean name="_done" id="0:115" />
+    <ViewModelInstance name="Default" exports="true" id="0:41">
+      <ViewModelInstanceNumber viewModelPropertyId="0:110" propertyValue="0" />
+      <ViewModelInstanceBoolean viewModelPropertyId="0:111" propertyValue="false" />
+      <!-- `active` and 30 seconds make the Rive preview playable. Discera overwrites both before the first frame. -->
+      <ViewModelInstanceEnum viewModelPropertyId="0:112" propertyValue="0:103" />
+      <ViewModelInstanceBoolean viewModelPropertyId="0:113" propertyValue="false" />
+      <ViewModelInstanceNumber viewModelPropertyId="0:114" propertyValue="30" />
+      <ViewModelInstanceBoolean viewModelPropertyId="0:115" propertyValue="false" />
+    </ViewModelInstance>
+  </ViewModel>
+
+  <!-- score = min(1000, score + 50). The cap keeps the score inside the item's highest valid score. -->
+  <DataConverterFormula name="Add a tap" id="0:120">
+    <FormulaTokenFunction functionType="min" />
+    <FormulaTokenValue operationValue="1000" />
+    <FormulaTokenArgumentSeparator />
+    <FormulaTokenParenthesisOpen />
+    <FormulaTokenInput />
+    <FormulaTokenOperation operationType="add" />
+    <FormulaTokenValue operationValue="50" />
+    <FormulaTokenParenthesisClose />
+    <FormulaTokenParenthesisClose />
+  </DataConverterFormula>
+  <DataConverterRangeMapper name="Score to bar" id="0:121" minInput="0" maxInput="1000" minOutput="0" maxOutput="480" clampLower="true" clampUpper="true" />
+  <!-- Set maxInput to the time limit the host gives this game in Discera. -->
+  <DataConverterRangeMapper name="Time to bar" id="0:122" minInput="0" maxInput="30" minOutput="0" maxOutput="480" clampLower="true" clampUpper="true" />
+
+  <!-- 16:9, because Discera shows uploaded files in a 16:9 frame. -->
+  <Artboard name="TapChallenge" id="0:200" width="1280" height="720" viewModelId="0:40" viewModelInstanceId="0:41" styleId="0:201" defaultStateMachineId="0:300">
+    <LayoutComponentStyle name="TapChallenge layout" id="0:201" />
+
+    <!--
+      The first shape declared draws on top. The result check and the score
+      bar sit above the overlay, so a finished player still reads the score.
+    -->
+    <Shape name="Result received" id="0:212" x="1180" y="100">
+      <PointsPath isClosed="false">
+        <StraightVertex x="-18" y="2" />
+        <StraightVertex x="-5" y="15" />
+        <StraightVertex x="20" y="-13" />
+      </PointsPath>
+      <Stroke thickness="9" cap="round" join="round">
+        <SolidColor colorValue="FFFFFFFF" />
+      </Stroke>
+    </Shape>
+    <Shape name="Result received disc" id="0:213" x="1180" y="100">
+      <Ellipse originX="0.5" originY="0.5" width="72" height="72" />
+      <Fill>
+        <SolidColor colorValue="FF22C55E" />
+      </Fill>
+    </Shape>
+
+    <!-- Both bars grow from their left edge. The bind drives the rectangle's width, so the round ends keep their shape. -->
+    <Shape name="Score bar" id="0:240" x="700" y="300">
+      <Rectangle originX="0" originY="0.5" width="480" height="36" cornerRadiusTL="18" cornerRadiusTR="18" cornerRadiusBL="18" cornerRadiusBR="18">
+        <DataBindContext propertyKey="20" sourcePathIds="0:40-0:110" converterId="0:121" />
+      </Rectangle>
+      <Fill>
+        <SolidColor colorValue="FFFBBF24" />
+      </Fill>
+    </Shape>
+    <Shape name="Score track" id="0:241" x="700" y="300">
+      <Rectangle originX="0" originY="0.5" width="480" height="36" cornerRadiusTL="18" cornerRadiusTR="18" cornerRadiusBL="18" cornerRadiusBR="18" />
+      <Fill>
+        <SolidColor colorValue="33FFFFFF" />
+      </Fill>
+    </Shape>
+
+    <!-- Dims the board whenever the game is not taking input. -->
+    <Shape name="Locked overlay" id="0:210" x="640" y="360">
+      <Rectangle originX="0.5" originY="0.5" width="1280" height="720" />
+      <Fill>
+        <SolidColor colorValue="CC0F172A" />
+      </Fill>
+    </Shape>
+
+    <!--
+      The two controls. Each is an invisible hit area with a semantic label, so
+      keyboard and screen-reader players get a real button. The Gate layer
+      moves both off the artboard whenever the game must not take input.
+    -->
+    <Shape name="Tap target" id="0:220" x="400" y="380">
+      <Ellipse originX="0.5" originY="0.5" width="340" height="340" />
+      <Fill>
+        <SolidColor colorValue="00FFFFFF" />
+      </Fill>
+      <SemanticData id="0:221" role="button" label="Tap" />
+    </Shape>
+    <Shape name="Done target" id="0:222" x="940" y="540">
+      <Rectangle originX="0.5" originY="0.5" width="320" height="130" />
+      <Fill>
+        <SolidColor colorValue="00FFFFFF" />
+      </Fill>
+      <SemanticData id="0:223" role="button" label="Done" />
+    </Shape>
+
+    <!-- Artwork. Uploaded files do not read the Discera theme, so the colours live here. -->
+    <Shape name="Tap plus" id="0:230" x="400" y="380">
+      <Rectangle originX="0.5" originY="0.5" width="120" height="28" cornerRadiusTL="14" cornerRadiusTR="14" cornerRadiusBL="14" cornerRadiusBR="14" />
+      <Rectangle originX="0.5" originY="0.5" width="28" height="120" cornerRadiusTL="14" cornerRadiusTR="14" cornerRadiusBL="14" cornerRadiusBR="14" />
+      <Fill>
+        <SolidColor colorValue="FFFFFFFF" />
+      </Fill>
+    </Shape>
+    <Shape name="Tap face" id="0:231" x="400" y="380">
+      <Ellipse originX="0.5" originY="0.5" width="300" height="300" />
+      <Fill>
+        <SolidColor colorValue="FF6366F1" />
+      </Fill>
+    </Shape>
+    <Shape name="Done check" id="0:232" x="940" y="540">
+      <PointsPath isClosed="false">
+        <StraightVertex x="-30" y="2" />
+        <StraightVertex x="-9" y="23" />
+        <StraightVertex x="32" y="-22" />
+      </PointsPath>
+      <Stroke thickness="14" cap="round" join="round">
+        <SolidColor colorValue="FFFFFFFF" />
+      </Stroke>
+    </Shape>
+    <Shape name="Done face" id="0:233" x="940" y="540">
+      <Rectangle originX="0.5" originY="0.5" width="280" height="110" cornerRadiusTL="28" cornerRadiusTR="28" cornerRadiusBL="28" cornerRadiusBR="28" />
+      <Fill>
+        <SolidColor colorValue="FF16A34A" />
+      </Fill>
+    </Shape>
+
+    <Shape name="Time bar" id="0:242" x="700" y="380">
+      <Rectangle originX="0" originY="0.5" width="480" height="16" cornerRadiusTL="8" cornerRadiusTR="8" cornerRadiusBL="8" cornerRadiusBR="8">
+        <DataBindContext propertyKey="20" sourcePathIds="0:40-0:114" converterId="0:122" />
+      </Rectangle>
+      <Fill>
+        <SolidColor colorValue="FF38BDF8" />
+      </Fill>
+    </Shape>
+    <Shape name="Time track" id="0:243" x="700" y="380">
+      <Rectangle originX="0" originY="0.5" width="480" height="16" cornerRadiusTL="8" cornerRadiusTR="8" cornerRadiusBL="8" cornerRadiusBR="8" />
+      <Fill>
+        <SolidColor colorValue="33FFFFFF" />
+      </Fill>
+    </Shape>
+
+    <Fill>
+      <SolidColor colorValue="FF0F172A" />
+    </Fill>
+
+    <!--
+      `completed` has exactly one writer: this value, which the Finish layer
+      keys to true. The bind's direction="true" writes it into the view model.
+    -->
+    <CustomPropertyGroup name="Finish flag" id="0:250">
+      <CustomPropertyBoolean name="finished" id="0:251" propertyValue="false">
+        <DataBindContext propertyKey="245" sourcePathIds="0:40-0:111" direction="true" />
+      </CustomPropertyBoolean>
+    </CustomPropertyGroup>
+
+    <StateMachine name="Game" id="0:300">
+      <!-- A click, and the same action from a keyboard or screen reader. -->
+      <StateMachineListener targetId="0:220" name="Tap" id="0:301">
+        <ListenerInputType listenerTypeValue="click" />
+        <ListenerInputTypeSemantic listenerTypeValue="semanticAction">
+          <SemanticInput actionType="tap" />
+        </ListenerInputTypeSemantic>
+        <ListenerViewModelChange fromViewModelProperty="true" fromDataBindId="0:302">
+          <BindablePropertyNumber>
+            <DataBindContext propertyKey="636" sourcePathIds="0:40-0:110" id="0:302" converterId="0:120" />
+            <DataBindContext propertyKey="636" sourcePathIds="0:40-0:110" direction="true" />
+          </BindablePropertyNumber>
+        </ListenerViewModelChange>
+      </StateMachineListener>
+      <StateMachineListener targetId="0:222" name="Done" id="0:303">
+        <ListenerInputType listenerTypeValue="click" />
+        <ListenerInputTypeSemantic listenerTypeValue="semanticAction">
+          <SemanticInput actionType="tap" />
+        </ListenerInputTypeSemantic>
+        <ListenerViewModelChange>
+          <BindablePropertyBoolean propertyValue="true">
+            <DataBindContext propertyKey="634" sourcePathIds="0:40-0:115" direction="true" />
+          </BindablePropertyBoolean>
+        </ListenerViewModelChange>
+      </StateMachineListener>
+
+      <!-- Gate: the controls are reachable only while phase is `active` and the game is unfinished. -->
+      <StateMachineLayer name="Gate" id="0:310">
+        <AnyState x="640" y="-160" />
+        <ExitState x="840" y="-160" />
+        <EntryState x="0" y="0">
+          <StateTransition stateToId="0:311">
+            <TransitionViewModelCondition opValue="equal">
+              <TransitionPropertyViewModelComparator>
+                <BindablePropertyEnum>
+                  <DataBindContext propertyKey="637" sourcePathIds="0:40-0:112" />
+                </BindablePropertyEnum>
+              </TransitionPropertyViewModelComparator>
+              <TransitionValueEnumComparator value="0:103" />
+            </TransitionViewModelCondition>
+            <TransitionViewModelCondition opValue="equal">
+              <TransitionPropertyViewModelComparator>
+                <BindablePropertyBoolean>
+                  <DataBindContext propertyKey="634" sourcePathIds="0:40-0:111" />
+                </BindablePropertyBoolean>
+              </TransitionPropertyViewModelComparator>
+              <TransitionValueBooleanComparator value="false" />
+            </TransitionViewModelCondition>
+          </StateTransition>
+          <StateTransition stateToId="0:312" />
+        </EntryState>
+        <AnimationState x="320" y="-80" animationId="0:400" id="0:311">
+          <StateTransition stateToId="0:312">
+            <TransitionViewModelCondition opValue="notEqual">
+              <TransitionPropertyViewModelComparator>
+                <BindablePropertyEnum>
+                  <DataBindContext propertyKey="637" sourcePathIds="0:40-0:112" />
+                </BindablePropertyEnum>
+              </TransitionPropertyViewModelComparator>
+              <TransitionValueEnumComparator value="0:103" />
+            </TransitionViewModelCondition>
+          </StateTransition>
+          <StateTransition stateToId="0:312">
+            <TransitionViewModelCondition opValue="equal">
+              <TransitionPropertyViewModelComparator>
+                <BindablePropertyBoolean>
+                  <DataBindContext propertyKey="634" sourcePathIds="0:40-0:111" />
+                </BindablePropertyBoolean>
+              </TransitionPropertyViewModelComparator>
+              <TransitionValueBooleanComparator value="true" />
+            </TransitionViewModelCondition>
+          </StateTransition>
+        </AnimationState>
+        <AnimationState x="320" y="80" animationId="0:401" id="0:312">
+          <StateTransition stateToId="0:311">
+            <TransitionViewModelCondition opValue="equal">
+              <TransitionPropertyViewModelComparator>
+                <BindablePropertyEnum>
+                  <DataBindContext propertyKey="637" sourcePathIds="0:40-0:112" />
+                </BindablePropertyEnum>
+              </TransitionPropertyViewModelComparator>
+              <TransitionValueEnumComparator value="0:103" />
+            </TransitionViewModelCondition>
+            <TransitionViewModelCondition opValue="equal">
+              <TransitionPropertyViewModelComparator>
+                <BindablePropertyBoolean>
+                  <DataBindContext propertyKey="634" sourcePathIds="0:40-0:111" />
+                </BindablePropertyBoolean>
+              </TransitionPropertyViewModelComparator>
+              <TransitionValueBooleanComparator value="false" />
+            </TransitionViewModelCondition>
+          </StateTransition>
+        </AnimationState>
+      </StateMachineLayer>
+
+      <!--
+        Finish: three ways to end the game, all only while phase is `active`.
+        There is no way back out of Finished, so `completed` stays true.
+      -->
+      <StateMachineLayer name="Finish" id="0:320">
+        <AnyState x="640" y="240" />
+        <ExitState x="840" y="240" />
+        <EntryState x="0" y="320">
+          <StateTransition stateToId="0:321" />
+        </EntryState>
+        <AnimationState x="320" y="320" animationId="0:402" id="0:321">
+          <!-- 1. The score reached the cap. -->
+          <StateTransition stateToId="0:322">
+            <TransitionViewModelCondition opValue="equal">
+              <TransitionPropertyViewModelComparator>
+                <BindablePropertyEnum>
+                  <DataBindContext propertyKey="637" sourcePathIds="0:40-0:112" />
+                </BindablePropertyEnum>
+              </TransitionPropertyViewModelComparator>
+              <TransitionValueEnumComparator value="0:103" />
+            </TransitionViewModelCondition>
+            <TransitionViewModelCondition opValue="greaterThanOrEqual">
+              <TransitionPropertyViewModelComparator>
+                <BindablePropertyNumber>
+                  <DataBindContext propertyKey="636" sourcePathIds="0:40-0:110" />
+                </BindablePropertyNumber>
+              </TransitionPropertyViewModelComparator>
+              <TransitionValueNumberComparator value="1000" />
+            </TransitionViewModelCondition>
+          </StateTransition>
+          <!-- 2. The player pressed Done. -->
+          <StateTransition stateToId="0:322">
+            <TransitionViewModelCondition opValue="equal">
+              <TransitionPropertyViewModelComparator>
+                <BindablePropertyEnum>
+                  <DataBindContext propertyKey="637" sourcePathIds="0:40-0:112" />
+                </BindablePropertyEnum>
+              </TransitionPropertyViewModelComparator>
+              <TransitionValueEnumComparator value="0:103" />
+            </TransitionViewModelCondition>
+            <TransitionViewModelCondition opValue="equal">
+              <TransitionPropertyViewModelComparator>
+                <BindablePropertyBoolean>
+                  <DataBindContext propertyKey="634" sourcePathIds="0:40-0:115" />
+                </BindablePropertyBoolean>
+              </TransitionPropertyViewModelComparator>
+              <TransitionValueBooleanComparator value="true" />
+            </TransitionViewModelCondition>
+          </StateTransition>
+          <!-- 3. Last call: 3 seconds or less remain, so bank the score while it can still arrive in time. -->
+          <StateTransition stateToId="0:322">
+            <TransitionViewModelCondition opValue="equal">
+              <TransitionPropertyViewModelComparator>
+                <BindablePropertyEnum>
+                  <DataBindContext propertyKey="637" sourcePathIds="0:40-0:112" />
+                </BindablePropertyEnum>
+              </TransitionPropertyViewModelComparator>
+              <TransitionValueEnumComparator value="0:103" />
+            </TransitionViewModelCondition>
+            <TransitionViewModelCondition opValue="lessThanOrEqual">
+              <TransitionPropertyViewModelComparator>
+                <BindablePropertyNumber>
+                  <DataBindContext propertyKey="636" sourcePathIds="0:40-0:114" />
+                </BindablePropertyNumber>
+              </TransitionPropertyViewModelComparator>
+              <TransitionValueNumberComparator value="3" />
+            </TransitionViewModelCondition>
+            <TransitionViewModelCondition opValue="greaterThan">
+              <TransitionPropertyViewModelComparator>
+                <BindablePropertyNumber>
+                  <DataBindContext propertyKey="636" sourcePathIds="0:40-0:114" />
+                </BindablePropertyNumber>
+              </TransitionPropertyViewModelComparator>
+              <TransitionValueNumberComparator value="0" />
+            </TransitionViewModelCondition>
+          </StateTransition>
+        </AnimationState>
+        <AnimationState x="640" y="320" animationId="0:403" id="0:322" />
+      </StateMachineLayer>
+
+      <!-- Result received: a check lights once Discera has accepted the score. -->
+      <StateMachineLayer name="Result received" id="0:330">
+        <AnyState x="640" y="560" />
+        <ExitState x="840" y="560" />
+        <EntryState x="0" y="640">
+          <StateTransition stateToId="0:332">
+            <TransitionViewModelCondition opValue="equal">
+              <TransitionPropertyViewModelComparator>
+                <BindablePropertyBoolean>
+                  <DataBindContext propertyKey="634" sourcePathIds="0:40-0:113" />
+                </BindablePropertyBoolean>
+              </TransitionPropertyViewModelComparator>
+              <TransitionValueBooleanComparator value="true" />
+            </TransitionViewModelCondition>
+          </StateTransition>
+          <StateTransition stateToId="0:331" />
+        </EntryState>
+        <AnimationState x="320" y="560" animationId="0:404" id="0:331">
+          <StateTransition stateToId="0:332">
+            <TransitionViewModelCondition opValue="equal">
+              <TransitionPropertyViewModelComparator>
+                <BindablePropertyBoolean>
+                  <DataBindContext propertyKey="634" sourcePathIds="0:40-0:113" />
+                </BindablePropertyBoolean>
+              </TransitionPropertyViewModelComparator>
+              <TransitionValueBooleanComparator value="true" />
+            </TransitionViewModelCondition>
+          </StateTransition>
+        </AnimationState>
+        <AnimationState x="320" y="720" animationId="0:405" id="0:332">
+          <StateTransition stateToId="0:331">
+            <TransitionViewModelCondition opValue="equal">
+              <TransitionPropertyViewModelComparator>
+                <BindablePropertyBoolean>
+                  <DataBindContext propertyKey="634" sourcePathIds="0:40-0:113" />
+                </BindablePropertyBoolean>
+              </TransitionPropertyViewModelComparator>
+              <TransitionValueBooleanComparator value="false" />
+            </TransitionViewModelCondition>
+          </StateTransition>
+        </AnimationState>
+      </StateMachineLayer>
+    </StateMachine>
+
+    <!-- One-frame poses. `hold` keys switch at once, with no in-between frame. -->
+    <LinearAnimation name="Playing" id="0:400" duration="1">
+      <KeyedObject objectId="0:220">
+        <KeyedProperty propertyKey="13">
+          <KeyFrameDouble frame="0" value="400" interpolationType="hold" />
+        </KeyedProperty>
+      </KeyedObject>
+      <KeyedObject objectId="0:222">
+        <KeyedProperty propertyKey="13">
+          <KeyFrameDouble frame="0" value="940" interpolationType="hold" />
+        </KeyedProperty>
+      </KeyedObject>
+      <KeyedObject objectId="0:210">
+        <KeyedProperty propertyKey="18">
+          <KeyFrameDouble frame="0" value="0" interpolationType="hold" />
+        </KeyedProperty>
+      </KeyedObject>
+      <KeyedObject objectId="0:221">
+        <KeyedProperty propertyKey="1004">
+          <KeyFrameBool frame="0" value="false" interpolationType="hold" />
+        </KeyedProperty>
+      </KeyedObject>
+      <KeyedObject objectId="0:223">
+        <KeyedProperty propertyKey="1004">
+          <KeyFrameBool frame="0" value="false" interpolationType="hold" />
+        </KeyedProperty>
+      </KeyedObject>
+    </LinearAnimation>
+    <!-- Waiting: both hit areas sit far off the artboard and leave the accessibility tree. -->
+    <LinearAnimation name="Waiting" id="0:401" duration="1">
+      <KeyedObject objectId="0:220">
+        <KeyedProperty propertyKey="13">
+          <KeyFrameDouble frame="0" value="-10000" interpolationType="hold" />
+        </KeyedProperty>
+      </KeyedObject>
+      <KeyedObject objectId="0:222">
+        <KeyedProperty propertyKey="13">
+          <KeyFrameDouble frame="0" value="-10000" interpolationType="hold" />
+        </KeyedProperty>
+      </KeyedObject>
+      <KeyedObject objectId="0:210">
+        <KeyedProperty propertyKey="18">
+          <KeyFrameDouble frame="0" value="1" interpolationType="hold" />
+        </KeyedProperty>
+      </KeyedObject>
+      <KeyedObject objectId="0:221">
+        <KeyedProperty propertyKey="1004">
+          <KeyFrameBool frame="0" value="true" interpolationType="hold" />
+        </KeyedProperty>
+      </KeyedObject>
+      <KeyedObject objectId="0:223">
+        <KeyedProperty propertyKey="1004">
+          <KeyFrameBool frame="0" value="true" interpolationType="hold" />
+        </KeyedProperty>
+      </KeyedObject>
+    </LinearAnimation>
+    <LinearAnimation name="Unfinished" id="0:402" duration="1">
+      <KeyedObject objectId="0:251">
+        <KeyedProperty propertyKey="245">
+          <KeyFrameBool frame="0" value="false" interpolationType="hold" />
+        </KeyedProperty>
+      </KeyedObject>
+    </LinearAnimation>
+    <LinearAnimation name="Finished" id="0:403" duration="1">
+      <KeyedObject objectId="0:251">
+        <KeyedProperty propertyKey="245">
+          <KeyFrameBool frame="0" value="true" interpolationType="hold" />
+        </KeyedProperty>
+      </KeyedObject>
+    </LinearAnimation>
+    <LinearAnimation name="Result pending" id="0:404" duration="1">
+      <KeyedObject objectId="0:212">
+        <KeyedProperty propertyKey="18">
+          <KeyFrameDouble frame="0" value="0" interpolationType="hold" />
+        </KeyedProperty>
+      </KeyedObject>
+      <KeyedObject objectId="0:213">
+        <KeyedProperty propertyKey="18">
+          <KeyFrameDouble frame="0" value="0" interpolationType="hold" />
+        </KeyedProperty>
+      </KeyedObject>
+    </LinearAnimation>
+    <LinearAnimation name="Result accepted" id="0:405" duration="1">
+      <KeyedObject objectId="0:212">
+        <KeyedProperty propertyKey="18">
+          <KeyFrameDouble frame="0" value="1" interpolationType="hold" />
+        </KeyedProperty>
+      </KeyedObject>
+      <KeyedObject objectId="0:213">
+        <KeyedProperty propertyKey="18">
+          <KeyFrameDouble frame="0" value="1" interpolationType="hold" />
+        </KeyedProperty>
+      </KeyedObject>
+    </LinearAnimation>
+  </Artboard>
+</Rive>

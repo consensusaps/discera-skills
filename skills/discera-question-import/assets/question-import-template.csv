@@ -1,0 +1,6 @@
+Type,Question,Option 1,Option 2,Option 3,Option 4,Correct Option,Accepted Answers,Case Sensitive,Correct Value,Acceptable Range,Estimation Elimination,Unit,Time Limit (seconds),Point Multiplier,Explanation
+Multiple Choice,What is the capital of France?,Paris,London,Berlin,Madrid,1,,,,,,,20,,Paris has been the capital of France since 987 AD.
+Multi Select,Which of these are primary colors?,Red,Green,Blue,Orange,"1, 3",,,,,,,,,Red and blue are primary colors in the traditional color wheel.
+True/False,The Great Wall of China is visible from space with the naked eye.,,,,,False,,,,,,,,,
+Type-In,Which planet is known as the Red Planet?,,,,,,Mars | The Red Planet,FALSE,,,,,,,
+Estimation,How many bones are in the adult human body?,,,,,,,,206,5,,bones,,2,

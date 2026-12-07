@@ -4,7 +4,6 @@ description: Build a question spreadsheet (.csv or .xlsx) that imports cleanly i
 license: MIT
 metadata:
   author: Discera
-  version: '1.0.0'
 ---
 
 # Question spreadsheets for Discera
@@ -45,6 +44,7 @@ Headers must match these. Letter case, spaces, and punctuation are ignored when 
 | `Time Limit (seconds)`   | every row                                 | Optional whole number from 5 to 60. Blank uses the Activity's time. |
 | `Point Multiplier`       | every row                                 | Optional: `1`, `2`, or `3`.                                         |
 | `Explanation`            | every row                                 | Optional text shown with the answer, at most 500 characters.        |
+| `True/False Labels`      | True/False                                | Optional. Use `standard` or `custom` as described below.            |
 
 Leave a cell empty when its column does not apply to the row's type.
 
@@ -66,9 +66,10 @@ Leave a cell empty when its column does not apply to the row's type.
 ### True/False
 
 - `Type`: `True/False`
-- `Correct Option`: `True` or `False`.
-- Leave the option columns empty. The answers are then labelled True and False.
-- To use other labels, such as Fact and Myth, fill both `Option 1` and `Option 2`. `True` then means the first and `False` the second. Filling only one is an error.
+- Use `True` in `Correct Option` for the first answer or `False` for the second.
+- For labels in the Activity's content language, set `True/False Labels` to `standard` and leave the option cells blank. For example, English uses True and False, and Danish uses Sandt and Falsk.
+- For your own labels, set `True/False Labels` to `custom` and fill both `Option 1` and `Option 2`. For example, use Fact and Myth with `True` for Fact or `False` for Myth.
+- If `True/False Labels` is blank, empty option cells use standard labels. A filled pair is kept as custom unless it exactly matches the standard pair in the Activity's content language, in order. Filling only one of the two option cells skips the row.
 
 ### Type-In
 

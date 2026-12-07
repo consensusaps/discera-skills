@@ -26,15 +26,15 @@ That prints the Rive type behind the number and whether Discera's runtime can pl
 
 ## The form will not save
 
-| Message                                                              | Fix                                                                                                     |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| "Choose an artboard from this file."                                 | Several artboards have a state machine. The host picks one, or you leave only one playable.             |
-| "Choose a state machine from this artboard."                         | The artboard has several. The host picks one, or you keep one.                                          |
-| "Choose a view model that has a default instance."                   | Add a `ViewModelInstance` inside the `ViewModel` and point `defaultInstanceId` at it.                   |
-| "Choose a matching property from this file."                         | A role has no property of the right kind, or Discera could not tell which one. Use the standard names.  |
-| "Already used for another binding."                                  | Two roles point at one property. Give each role its own.                                                |
-| "This enum must include ready, active, paused, locked, and results." | Add the missing values to the phase enum. The value keys must match exactly.                            |
-| The file opens as an Animation, not a Game.                          | No view model was selected, or its enum lacks a phase value. Fix the file, or set How it plays by hand. |
+| Message                                                              | Fix                                                                                                                                                                                                                                                                  |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Choose an artboard from this file."                                 | Several artboards have a state machine. The host picks one, or you leave only one playable.                                                                                                                                                                          |
+| "Choose a state machine from this artboard."                         | The artboard has several. The host picks one, or you keep one.                                                                                                                                                                                                       |
+| "Choose a view model that has a default instance."                   | Add a `ViewModelInstance` inside the `ViewModel` and point `defaultInstanceId` at it.                                                                                                                                                                                |
+| "Choose a matching property from this file."                         | A role has no property of the right kind, or Discera could not tell which one. Use the standard names.                                                                                                                                                               |
+| "Already used for another binding."                                  | Two roles point at one property. Give each role its own.                                                                                                                                                                                                             |
+| "This enum must include ready, active, paused, locked, and results." | Add the missing values to the phase enum. The value keys must match exactly.                                                                                                                                                                                         |
+| The file opens as an Animation, not a Game.                          | No view model was selected, or its enum lacks a phase value. A file published with Rive's splash screen has two view models and four artboards, so nothing is selected: the host sets How it plays to Game and chooses your artboard, state machine, and view model. |
 
 ## The game sends no score
 

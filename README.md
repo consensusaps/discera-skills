@@ -16,7 +16,13 @@ Discera has no public API. These skills produce files a host uploads or imports 
 
 ## Install
 
-With the [skills CLI](https://skills.sh), for any supported agent:
+With the [skills CLI](https://skills.sh), for any supported agent, straight from Discera:
+
+```bash
+npx skills add https://discera.app
+```
+
+The same skills are mirrored on GitHub:
 
 ```bash
 npx skills add consensusaps/discera-skills
@@ -45,7 +51,7 @@ Or copy a folder from `skills/` into your agent's skills directory.
 
 ## Versions
 
-Discera plays uploaded Rive files on a pinned version of Rive's web runtime. Each release of these skills states that version in [`skills/discera-rive/scripts/discera_rive_limits.json`](skills/discera-rive/scripts/discera_rive_limits.json), and the check script uses it. Update the skills when Discera announces a runtime change:
+The skills are published with each Discera release, so they describe the product that is live. Discera plays uploaded Rive files on a pinned version of Rive's web runtime; [`skills/discera-rive/scripts/discera_rive_limits.json`](skills/discera-rive/scripts/discera_rive_limits.json) states that version, and the check script uses it. Keep your copy current:
 
 ```bash
 npx skills update

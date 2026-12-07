@@ -45,14 +45,16 @@ Scene and game data: detected by Discera; nothing to choose
 - **Highest valid score** must be at least the most your game can report. A higher report is rejected.
 - **Time limit** must cover the game's length plus loading and reading time. It can be 5 to 60 seconds.
 - If the check script said the host must choose or map something, list each choice by name: the artboard, the state machine, the view model, and the property for each role.
+- If the published file carries Rive's splash screen, replace the last line of the note with the choices the check printed, for example: `Scene and game data: choose How it plays: Game, Artboard TapChallenge, State machine Game, View model TapChallenge`. The form offers Rive's own artboards too, such as Watermark; the host must not pick those.
 
 ## Adding the item
 
 1. Open the Activity in **Create** and go to its content.
 2. Open the **Other** menu and choose **Rive** under Event moments.
 3. Choose the `.riv` file. Discera uploads it, inspects it, and shows a refusal message if it does not pass. [What the upload accepts](upload-rules.md) lists each message.
-4. Fill in the fields below.
-5. Press **Rehearse**, then **Save**.
+4. Check **How it plays** and the scene. When Discera could not settle them by itself, it marks the fields that need a choice.
+5. Fill in the fields below.
+6. Press **Rehearse**, then **Save**.
 
 Under the upload panel the form also offers three built-in examples: Showtime, an animation, and the games Tap Sprint and Sweet Spot.
 
@@ -110,7 +112,7 @@ An Animation:
 
 A Game:
 
-- Is an ordinary question round: a countdown, a short preview, the timed play, then results.
+- Is a question round with optional reading time, timed play, and results. It gets a four-second countdown when it opens the Run or follows any item other than a Game. Consecutive Games go straight to reading when the round has reading time. Otherwise they get a 1.5-second countdown.
 - Opens on each player's device when play starts, and shows the instructions beside it.
 - Sends each player's score once, when their game finishes. The player then sees "Score … received".
 - Ends for everyone when the time limit runs out or the host locks the round. Unfinished games send nothing.

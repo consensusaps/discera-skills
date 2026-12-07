@@ -5,7 +5,6 @@ compatibility: Needs the Rive CLI (macOS on Apple silicon, Linux x86_64, or Wind
 license: MIT
 metadata:
   author: Discera
-  version: '1.0.0'
 ---
 
 # Rive files for Discera
@@ -97,7 +96,7 @@ python3 <this-skill>/scripts/check_rive_for_discera.py my-game --riv my-game/bui
 Know these before you publish:
 
 - Each publish counts against the Rive Workspace's monthly allowance (50 on the Free plan), so check first and publish last.
-- On a Rive plan below Cadet, the published file carries Rive's splash screen. The CLI then prints a line starting `watermarked:`. Tell the user when it does.
+- On a Rive plan below Cadet, the published file carries Rive's splash screen, and the CLI prints a line starting `watermarked:`. Discera accepts the file and plays it, but Rive has added artboards and a view model of its own, so Discera's form no longer selects the scene by itself and opens a game as an Animation. The check with `--riv` detects this and lists what the host must choose. Tell the user, and put those choices in the hand-over note.
 - A file with scripts must be published this way: the web runtime refuses unsigned scripts.
 
 Someone who works in the Rive Editor instead can export a runtime `.riv` from it. The same contract and upload rules apply.

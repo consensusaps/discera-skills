@@ -4,7 +4,6 @@ description: Orientation for working with Discera, the live event engagement pla
 license: MIT
 metadata:
   author: Discera
-  version: '1.0.0'
 ---
 
 # Working with Discera

@@ -405,7 +405,11 @@ def semantic_centers(rive, project, artboard, flags):
     return centers, None
 
 
-def check_riv(report, path):
+# Names Rive puts into a file it publishes with its splash screen.
+SPLASH_SCREEN_MARKERS = (b"RiveCLIBootUp", b"NuRiveWordmark", b"NuRiveBrandmark")
+
+
+def check_riv(report, path, result):
     try:
         data = path.read_bytes()
     except OSError as error:
@@ -428,6 +432,19 @@ def check_riv(report, path):
         report.fail(f"{path.name} uses Rive format version {major}. Discera plays version {LIMITS['formatMajorVersion']}.")
     else:
         report.ok(f"{path.name} is a Rive runtime file in format version {major}.")
+    if any(marker in data for marker in SPLASH_SCREEN_MARKERS):
+        selection = (result or {}).get("selection") or {}
+        choices = [f'Artboard "{selection.get("artboard")}"', f'State machine "{selection.get("stateMachine")}"']
+        if (result or {}).get("kind") == "game":
+            choices = ["How it plays: Game", *choices, f'View model "{selection.get("viewModel")}"']
+            after = "The game data then connects by itself."
+        else:
+            choices = ["How it plays: Animation", *choices, "View model: Not selected"]
+            after = ""
+        report.warn(
+            f"{path.name} carries Rive's splash screen. Rive added artboards and a view model of its own, so Discera's form cannot select the scene by itself and opens the file as an Animation.",
+            f"Tell the host to choose, in this order: {'; '.join(choices)}. {after} A Rive Workspace on the Cadet plan or higher publishes without the splash screen.".replace("  ", " "),
+        )
 
 
 def check_project(args, rive, report):
@@ -567,9 +584,12 @@ def check_project(args, rive, report):
         candidate = out_dir / f"{name}.riv" if name else None
         riv = candidate if candidate and candidate.is_file() else None
     if riv is not None:
-        check_riv(report, riv)
+        check_riv(report, riv, result)
     else:
-        report.info("No published .riv checked. After `rive <folder> --publish`, run this again with --riv <file>.")
+        report.info(
+            "No published .riv checked. After `rive <folder> --publish`, run this again with --riv <file>: "
+            "publishing can add Rive's splash screen, which changes what the host must choose."
+        )
     return result
 
 

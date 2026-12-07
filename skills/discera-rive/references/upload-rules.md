@@ -86,4 +86,4 @@ The check script reads the list of supported types from `scripts/discera_rive_li
 
 `scripts/check_rive_for_discera.py` catches these before upload: a build that fails, no playable scene, bad names, the game-data properties, WebAssembly scripting, string templates, blob assets, the two newer object types, image sizes, and the object count. With `--riv` it also checks the published file's size and format.
 
-It cannot see what `rive --publish` adds to the file, and it does not replace Discera's own inspection. The upload has the last word.
+With `--riv` it also recognises a file published with Rive's splash screen, which Discera accepts but cannot set up by itself; see [how Discera finds the properties](game-contract.md#how-discera-finds-them). It does not read the rest of the published file, and it does not replace Discera's own inspection. The upload has the last word.

@@ -44,6 +44,8 @@ After upload, Discera's form inspects the file and fills in what is unambiguous:
 
 Anything the form cannot settle, the host must choose by hand. So the easiest file to upload has one playable artboard, one state machine, one view model, and the five standard names. The check script reports exactly what the form will do with your file.
 
+Publishing can change this. A file published on a Rive plan with the splash screen also holds three artboards and a view model that Rive adds. With several playable artboards and two view models, the form selects nothing and opens the file as an Animation. The host then sets **How it plays** to Game and chooses your artboard, state machine, and view model; the five roles connect by name once the view model is chosen. Run the check with `--riv` on the published file to find out.
+
 ## The round, phase by phase
 
 Discera writes `phase`, `submissionAcknowledged`, and `remainingSeconds` before the game's first frame is shown, and again whenever they change. The values a file authored into its default instance are never seen during a Run.

@@ -29,6 +29,15 @@ After an import, Discera shows a summary: "Imported N of M questions." followed 
 | "Option N must be at most 200 characters"                          | Shorten the option.                                                                                                                                           |
 | "Options must be unique — two or more options have the same text." | Change one of the matching options.                                                                                                                           |
 
+## True/False labels
+
+| Message                                                                      | Fix                                                                           |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| "Enter standard or custom in True/False Labels."                             | Use `standard`, `custom`, or leave the cell empty.                            |
+| "Leave Option 1 and Option 2 blank for standard True/False labels."          | Clear both option cells to use the labels in the Activity's content language. |
+| "Enter both custom labels in Option 1 and Option 2."                         | Fill both option cells.                                                       |
+| "Fill both option cells or leave both blank for standard True/False labels." | With `True/False Labels` blank, fill both option cells or clear both.         |
+
 ## Correct answers
 
 | Message                                                                                                   | Fix                                                                              |
